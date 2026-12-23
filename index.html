@@ -1414,7 +1414,8 @@ addEventListener('message', e => {
   let m; try { m = JSON.parse(e.data); } catch { return; }
   vid.ready = true;
   if (m.event === 'onError') { vid.failed = true; offerClaim(); }                    // e.g. YouTube refuses embeds on pages opened straight from disk
-  if (m.info && m.info.playerState === 1 && !vid.playing) { vid.playing = true; $('curtain').hidden = true; }
+  /* a moving clock also counts: YouTube may run its own ads first, and those must not be hidden behind the curtain */
+  if (m.info && (m.info.playerState === 1 || m.info.currentTime > 0) && !vid.playing) { vid.playing = true; $('curtain').hidden = true; }
 });
 $('claimBtn').onclick = () => {
   if (vid.ready && !vid.failed) { $('curtain').hidden = true; tellVideo('playVideo'); return; }
